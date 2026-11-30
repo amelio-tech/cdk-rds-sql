@@ -1,3 +1,5 @@
+> **Amelio's fork.** This is a modified copy of [berenddeboer/cdk-rds-sql](https://github.com/berenddeboer/cdk-rds-sql). See [FORK.md](FORK.md) for what differs and how it is released.
+
 # About
 
 This CDK construct library makes it possible to create databases,

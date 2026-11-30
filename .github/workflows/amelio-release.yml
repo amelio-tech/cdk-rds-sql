@@ -1,0 +1,52 @@
+# Amelio's fork: builds the npm package from a `v*-amelio.*` tag on the
+# `amelio` branch and attaches the tarball to a GitHub release, which
+# amelio-tech/monorepo installs by URL. Not managed by projen, and not
+# part of upstream. Upstream's release.yml is disabled in this fork, so
+# nothing here publishes to npm, PyPI or NuGet.
+name: amelio-release
+on:
+  push:
+    tags:
+      - "v*-amelio.*"
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.0.10
+        with:
+          version: 12.14.0
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: 24.x
+      - name: Install dependencies
+        run: pnpm i --frozen-lockfile
+      # projen keeps 0.0.0 in package.json, and its bump only reads
+      # upstream's tags. The tasks below skip projen's synth, so the
+      # version set here is the one jsii packs.
+      - name: Set the version from the tag
+        run: npm pkg set version="${GITHUB_REF_NAME#v}"
+      - name: Bundle the handler
+        run: pnpm exec projen pre-compile
+      - name: Compile
+        run: pnpm exec projen compile
+      - name: Test
+        run: pnpm exec projen test
+      - name: Package
+        run: pnpm exec projen package:js
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          asset="cdk-rds-sql-${version}.tgz"
+          cp "dist/js/cdk-rds-sql@${version}.jsii.tgz" "${asset}"
+          sha256sum "${asset}" > "${asset}.sha256"
+          gh release create "${GITHUB_REF_NAME}" "${asset}" "${asset}.sha256" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "cdk-rds-sql ${version}, built from ${GITHUB_SHA}. See FORK.md for what differs from upstream."
