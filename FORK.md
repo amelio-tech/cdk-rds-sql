@@ -20,7 +20,9 @@ upstream. It is not published to npm, PyPI or NuGet.
   `release.yml` runs on every push to `main` and has no guard on the
   repository, so syncing `main` here (the "Sync fork" button included)
   would try to release this fork to npm, PyPI and NuGet. Upstream is
-  tracked through an `upstream` remote in local clones instead.
+  tracked through an `upstream` remote in local clones instead. The
+  repository ruleset "main is never pushed" blocks updates and deletion
+  of `main` for everyone, with no bypass.
 - `feat/*` branches carry changes offered upstream, based on upstream
   `main` from that remote.
 - `amelio` is an upstream release tag plus the changes above. Each release
