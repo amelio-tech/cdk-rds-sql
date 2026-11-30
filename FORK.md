@@ -16,7 +16,13 @@ upstream. It is not published to npm, PyPI or NuGet.
 
 ## Branches and releases
 
-- `main` follows upstream `main`.
+- `main` stays at the fork point and is never pushed to. Upstream's
+  `release.yml` runs on every push to `main` and has no guard on the
+  repository, so syncing `main` here (the "Sync fork" button included)
+  would try to release this fork to npm, PyPI and NuGet. Upstream is
+  tracked through an `upstream` remote in local clones instead.
+- `feat/*` branches carry changes offered upstream, based on upstream
+  `main` from that remote.
 - `amelio` is an upstream release tag plus the changes above. Each release
   is a tag `v<upstream version>-amelio.<n>` on it, for example
   `v9.1.6-amelio.1`.
@@ -26,7 +32,7 @@ upstream. It is not published to npm, PyPI or NuGet.
 
 ## Upgrading to a new upstream release
 
-1. Rebase `amelio` onto the new upstream tag.
+1. `git fetch upstream --tags`, then rebase `amelio` onto the new upstream tag.
 2. Push a tag `v<new version>-amelio.1`.
 3. Point `cdk/package.json` in amelio-tech/monorepo at the new release's
    tarball URL and run `pnpm install`.
